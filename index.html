@@ -1,0 +1,1102 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Модели систем управления — Практические проекты</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #cbd5e1;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --green: #10b981;
+      --amber: #f59e0b;
+      --red: #ef4444;
+      --radius: 12px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      padding: 16px;
+    }
+    .container { max-width: 1280px; margin: 0 auto; }
+
+    header {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 22px;
+      margin-bottom: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+    }
+    header h1 { font-size: 1.25rem; font-weight: 700; }
+    header p { font-size: 0.88rem; color: var(--muted); margin-top: 2px; }
+
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+    .tab-btn {
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: var(--text);
+      padding: 9px 14px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .tab-btn:hover { border-color: var(--primary); color: var(--primary); }
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    /* Блок схемы с картинки */
+    .pipeline-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      margin-bottom: 16px;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+    }
+    .pipeline-title {
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      font-weight: 700;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .pipeline {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 12px;
+      align-items: stretch;
+    }
+    @media (max-width: 960px) {
+      .pipeline { grid-template-columns: 1fr; }
+    }
+    .pipe-step {
+      border: 1.5px solid #94a3b8;
+      border-radius: 10px;
+      padding: 10px 12px;
+      background: #f8fafc;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .pipe-step-head {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .pipe-step-sub {
+      font-size: 0.74rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .pipe-step-val {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--primary);
+      background: #eff6ff;
+      border-radius: 6px;
+      padding: 5px 8px;
+      word-break: break-word;
+    }
+    .feedback-bar {
+      margin-top: 10px;
+      padding: 6px 12px;
+      border: 1px dashed #64748b;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      color: #334155;
+      background: #f8fafc;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    /* Основная сетка проекта */
+    .workspace {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 16px;
+    }
+    @media (max-width: 960px) {
+      .workspace { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .card h2 { font-size: 1.02rem; font-weight: 700; }
+
+    canvas.sim-canvas {
+      width: 100%;
+      height: auto;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #f8fafc;
+      display: block;
+    }
+    canvas.chart-canvas {
+      width: 100%;
+      height: 190px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #ffffff;
+      display: block;
+    }
+
+    .controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    button.btn {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    button.btn:hover { background: #f1f5f9; }
+    button.btn.primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+    button.btn.primary:hover { background: var(--primary-hover); }
+    button.btn.warn { background: #fff7ed; color: #c2410c; border-color: #fdba74; }
+    button.btn.warn:hover { background: #ffedd5; }
+    button.btn.active-toggle { background: #dcfce7; color: #166534; border-color: #86efac; }
+
+    .sliders { display: grid; gap: 10px; }
+    .slider-item {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 0.85rem;
+    }
+    .slider-head {
+      display: flex;
+      justify-content: space-between;
+      font-weight: 600;
+    }
+    input[type="range"] { width: 100%; accent-color: var(--primary); cursor: pointer; }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .kpi {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 8px 10px;
+    }
+    .kpi-label { font-size: 0.75rem; color: var(--muted); }
+    .kpi-val { font-size: 1rem; font-weight: 700; margin-top: 2px; }
+
+    .panel-section { display: none; }
+    .panel-section.active { display: block; }
+  </style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div>
+      <h1>Интерактивные модели систем управления</h1>
+      <p>Практические задания.: Темы 1, 3, 4.</p>
+    </div>
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchProject(0)">1. Умный микроклимат</button>
+      <button class="tab-btn" onclick="switchProject(1)">2. Умная парковка</button>
+      <button class="tab-btn" onclick="switchProject(2)">3. Дорожное движение</button>
+    </div>
+  </header>
+
+  <!-- Живая схема взаимодействия компонентов -->
+  <div class="pipeline-card">
+    <div class="pipeline-title">
+      <span>Принцип взаимодействия компонентов (в реальном времени)</span>
+      <span id="sim-status-badge" style="color: var(--green);">● Симуляция активна</span>
+    </div>
+    <div class="pipeline">
+      <div class="pipe-step">
+        <div>
+          <div class="pipe-step-head">1. Объект управления</div>
+          <div class="pipe-step-sub">(реальный или виртуальный)</div>
+        </div>
+        <div class="pipe-step-val" id="pipe-object">—</div>
+      </div>
+      <div class="pipe-step">
+        <div>
+          <div class="pipe-step-head">2. Датчики / входные данные</div>
+          <div class="pipe-step-sub">(сбор информации)</div>
+        </div>
+        <div class="pipe-step-val" id="pipe-sensors">—</div>
+      </div>
+      <div class="pipe-step">
+        <div>
+          <div class="pipe-step-head">3. Контроллер</div>
+          <div class="pipe-step-sub">(алгоритм управления)</div>
+        </div>
+        <div class="pipe-step-val" id="pipe-controller">—</div>
+      </div>
+      <div class="pipe-step">
+        <div>
+          <div class="pipe-step-head">4. Исполнительные устройства</div>
+          <div class="pipe-step-sub">(выполнение действий)</div>
+        </div>
+        <div class="pipe-step-val" id="pipe-actuators">—</div>
+      </div>
+      <div class="pipe-step">
+        <div>
+          <div class="pipe-step-head">5. Имитационная модель</div>
+          <div class="pipe-step-sub">(эксперименты и анализ)</div>
+        </div>
+        <div class="pipe-step-val" id="pipe-model">—</div>
+      </div>
+    </div>
+    <div class="feedback-bar">
+      <span><strong>Обратная связь (Воздействие на объект):</strong> <span id="pipe-feedback">—</span></span>
+      <div class="controls-row">
+        <button class="btn primary" id="btn-play-pause" onclick="togglePause()">Пауза</button>
+        <button class="btn" id="btn-speed" onclick="cycleSpeed()">Скорость: 1x</button>
+        <button class="btn" onclick="resetCurrent()">Сброс модели</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ПРОЕКТ 1: МИКРОКЛИМАТ -->
+  <section id="proj-0" class="panel-section active">
+    <div class="workspace">
+      <div class="card">
+        <h2>Тема №1: Интеллектуальная система управления микроклиматом</h2>
+        <canvas id="canvas-climate" class="sim-canvas" width="640" height="340"></canvas>
+        <div>
+          <div style="font-size:0.82rem; font-weight:700; color:var(--muted); margin-bottom:6px;">ЭКСПЕРИМЕНТЫ И ВОЗМУЩЕНИЯ</div>
+          <div class="controls-row">
+            <button class="btn warn" id="btn-window" onclick="climateToggleWindow()">Открыть окно</button>
+            <button class="btn" onclick="climateSetPeople(15)">Зашла группа (15 чел.)</button>
+            <button class="btn" onclick="climateSetPeople(2)">Оставить 2 чел.</button>
+            <button class="btn warn" onclick="climateHeatWave()">Улица: +35°C (жара)</button>
+            <button class="btn" onclick="climateFrost()">Улица: -15°C (мороз)</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Параметры контроллера и анализ</h2>
+        <div class="sliders">
+          <div class="slider-item">
+            <div class="slider-head"><span>Целевая температура (уставка)</span><span id="lbl-c-targetT">22.0 °C</span></div>
+            <input type="range" min="16" max="28" step="0.5" value="22" oninput="climate.targetT = +this.value; document.getElementById('lbl-c-targetT').textContent = this.value + ' °C'">
+          </div>
+          <div class="slider-item">
+            <div class="slider-head"><span>Порог CO₂ (вентиляция)</span><span id="lbl-c-targetCo2">700 ppm</span></div>
+            <input type="range" min="500" max="1200" step="50" value="700" oninput="climate.targetCo2 = +this.value; document.getElementById('lbl-c-targetCo2').textContent = this.value + ' ppm'">
+          </div>
+          <div class="slider-item">
+            <div class="slider-head"><span>Людей в помещении</span><span id="lbl-c-people">3 чел.</span></div>
+            <input type="range" id="rng-c-people" min="0" max="25" step="1" value="3" oninput="climate.people = +this.value; document.getElementById('lbl-c-people').textContent = this.value + ' чел.'">
+          </div>
+          <div class="controls-row">
+            <button class="btn active-toggle" id="btn-c-mode" onclick="climateToggleMode()">Режим контроллера: Авто (ПИД)</button>
+          </div>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi"><div class="kpi-label">Температура</div><div class="kpi-val" id="kpi-c-temp">21.0 °C</div></div>
+          <div class="kpi"><div class="kpi-label">Уровень CO₂</div><div class="kpi-val" id="kpi-c-co2">500 ppm</div></div>
+          <div class="kpi"><div class="kpi-label">Затраты энергии</div><div class="kpi-val" id="kpi-c-energy">0.00 кВт·ч</div></div>
+        </div>
+
+        <div>
+          <div style="font-size:0.8rem; font-weight:600; color:var(--muted); margin-bottom:4px;">График: Температура (°C, синий) и уставка (пунктир)</div>
+          <canvas id="chart-climate" class="chart-canvas" width="500" height="190"></canvas>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ПРОЕКТ 2: УМНАЯ ПАРКОВКА -->
+  <section id="proj-1" class="panel-section">
+    <div class="workspace">
+      <div class="card">
+        <h2>Тема №3: Имитационная модель умной парковки</h2>
+        <canvas id="canvas-parking" class="sim-canvas" width="640" height="340"></canvas>
+        <div>
+          <div style="font-size:0.82rem; font-weight:700; color:var(--muted); margin-bottom:6px;">ЭКСПЕРИМЕНТЫ И СЦЕНАРИИ</div>
+          <div class="controls-row">
+            <button class="btn warn" onclick="parkingRushHour()">Сценарий: Час пик</button>
+            <button class="btn" onclick="parkingNight()">Сценарий: Ночь (спокойно)</button>
+            <button class="btn active-toggle" id="btn-p-smart" onclick="parkingToggleSmart()">Умная навигация: ВКЛ</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Настройки потока и анализ модели</h2>
+        <div class="sliders">
+          <div class="slider-item">
+            <div class="slider-head"><span>Интенсивность прибытия авто</span><span id="lbl-p-rate">0.45 авто/сек</span></div>
+            <input type="range" id="rng-p-rate" min="0.1" max="1.2" step="0.05" value="0.45" oninput="parking.arrivalRate = +this.value; document.getElementById('lbl-p-rate').textContent = (+this.value).toFixed(2) + ' авто/сек'">
+          </div>
+          <div class="slider-item">
+            <div class="slider-head"><span>Среднее время стоянки</span><span id="lbl-p-stay">12 сек</span></div>
+            <input type="range" id="rng-p-stay" min="5" max="30" step="1" value="12" oninput="parking.avgStay = +this.value; document.getElementById('lbl-p-stay').textContent = this.value + ' сек'">
+          </div>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi"><div class="kpi-label">Свободно мест</div><div class="kpi-val" id="kpi-p-free">16 / 16</div></div>
+          <div class="kpi"><div class="kpi-label">Динамич. тариф</div><div class="kpi-val" id="kpi-p-tariff">100 ед./ч</div></div>
+          <div class="kpi"><div class="kpi-label">Обслужено / Отказы</div><div class="kpi-val" id="kpi-p-served">0 / 0</div></div>
+        </div>
+
+        <div>
+          <div style="font-size:0.8rem; font-weight:600; color:var(--muted); margin-bottom:4px;">График загрузки парковки (%)</div>
+          <canvas id="chart-parking" class="chart-canvas" width="500" height="190"></canvas>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ПРОЕКТ 3: ДОРОЖНОЕ ДВИЖЕНИЕ -->
+  <section id="proj-2" class="panel-section">
+    <div class="workspace">
+      <div class="card">
+        <h2>Тема №4: Интеллектуальная система управления дорожным движением</h2>
+        <canvas id="canvas-traffic" class="sim-canvas" width="640" height="340"></canvas>
+        <div>
+          <div style="font-size:0.82rem; font-weight:700; color:var(--muted); margin-bottom:6px;">ЭКСПЕРИМЕНТЫ И ВОЗМУЩЕНИЯ</div>
+          <div class="controls-row">
+            <button class="btn warn" onclick="trafficSpawnAmbulance()">Запустить скорую помощь (В→З)</button>
+            <button class="btn" onclick="trafficSkewNS()">Загрузить трассу С↔Ю</button>
+            <button class="btn" onclick="trafficBalance()">Выровнять потоки</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Алгоритм контроллера и анализ</h2>
+        <div class="sliders">
+          <div class="controls-row">
+            <button class="btn active-toggle" id="btn-t-mode" onclick="trafficToggleMode()">Контроллер: Адаптивный (ИИ)</button>
+          </div>
+          <div class="slider-item">
+            <div class="slider-head"><span>Поток Север ↔ Юг</span><span id="lbl-t-ns">0.50 авт/с</span></div>
+            <input type="range" id="rng-t-ns" min="0.1" max="1.2" step="0.05" value="0.50" oninput="traffic.rateNS = +this.value; document.getElementById('lbl-t-ns').textContent = (+this.value).toFixed(2) + ' авт/с'">
+          </div>
+          <div class="slider-item">
+            <div class="slider-head"><span>Поток Восток ↔ Запад</span><span id="lbl-t-ew">0.35 авт/с</span></div>
+            <input type="range" id="rng-t-ew" min="0.1" max="1.2" step="0.05" value="0.35" oninput="traffic.rateEW = +this.value; document.getElementById('lbl-t-ew').textContent = (+this.value).toFixed(2) + ' авт/с'">
+          </div>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi"><div class="kpi-label">Очередь С↔Ю / В↔З</div><div class="kpi-val" id="kpi-t-queue">0 / 0</div></div>
+          <div class="kpi"><div class="kpi-label">Ср. ожидание</div><div class="kpi-val" id="kpi-t-wait">0.0 с</div></div>
+          <div class="kpi"><div class="kpi-label">Пропуск авто</div><div class="kpi-val" id="kpi-t-passed">0</div></div>
+        </div>
+
+        <div>
+          <div style="font-size:0.8rem; font-weight:600; color:var(--muted); margin-bottom:4px;">График: Очередь С↔Ю (синий) и В↔З (оранжевый)</div>
+          <canvas id="chart-traffic" class="chart-canvas" width="500" height="190"></canvas>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
+let activeProject = 0;
+let isPaused = false;
+let speedMult = 1;
+let chartTick = 0;
+
+function switchProject(idx) {
+  activeProject = idx;
+  document.querySelectorAll('.tab-btn').forEach((b, i) => b.classList.toggle('active', i === idx));
+  document.querySelectorAll('.panel-section').forEach((s, i) => s.classList.toggle('active', i === idx));
+}
+
+function togglePause() {
+  isPaused = !isPaused;
+  document.getElementById('btn-play-pause').textContent = isPaused ? 'Пуск' : 'Пауза';
+  const badge = document.getElementById('sim-status-badge');
+  badge.textContent = isPaused ? '❚❚ На паузе' : '● Симуляция активна';
+  badge.style.color = isPaused ? 'var(--amber)' : 'var(--green)';
+}
+
+function cycleSpeed() {
+  speedMult = speedMult === 1 ? 2 : speedMult === 2 ? 4 : 1;
+  document.getElementById('btn-speed').textContent = `Скорость: ${speedMult}x`;
+}
+
+function resetCurrent() {
+  if (activeProject === 0) initClimate();
+  if (activeProject === 1) initParking();
+  if (activeProject === 2) initTraffic();
+}
+
+function drawChart(canvasId, seriesList, yMin, yMax, refLine = null) {
+  const canvas = document.getElementById(canvasId);
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const w = canvas.width, h = canvas.height;
+  ctx.clearRect(0, 0, w, h);
+
+  const padL = 36, padR = 10, padT = 10, padB = 20;
+  const cw = w - padL - padR, ch = h - padT - padB;
+
+  ctx.strokeStyle = '#e2e8f0';
+  ctx.lineWidth = 1;
+  ctx.font = '11px sans-serif';
+  ctx.fillStyle = '#64748b';
+  for (let i = 0; i <= 4; i++) {
+    const y = padT + (ch * i) / 4;
+    const val = yMax - ((yMax - yMin) * i) / 4;
+    ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(w - padR, y); ctx.stroke();
+    ctx.fillText(Math.round(val), 4, y + 4);
+  }
+
+  if (refLine !== null) {
+    const ry = padT + ch * (1 - clamp((refLine - yMin) / (yMax - yMin), 0, 1));
+    ctx.save();
+    ctx.setLineDash([5, 5]);
+    ctx.strokeStyle = '#94a3b8';
+    ctx.beginPath(); ctx.moveTo(padL, ry); ctx.lineTo(w - padR, ry); ctx.stroke();
+    ctx.restore();
+  }
+
+  seriesList.forEach(s => {
+    if (s.data.length < 2) return;
+    ctx.strokeStyle = s.color;
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    s.data.forEach((v, idx) => {
+      const x = padL + (cw * idx) / (s.data.length - 1);
+      const y = padT + ch * (1 - clamp((v - yMin) / (yMax - yMin), 0, 1));
+      if (idx === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    });
+    ctx.stroke();
+  });
+}
+
+function setPipelineText(obj, sens, ctrl, act, model, fb) {
+  document.getElementById('pipe-object').textContent = obj;
+  document.getElementById('pipe-sensors').textContent = sens;
+  document.getElementById('pipe-controller').textContent = ctrl;
+  document.getElementById('pipe-actuators').textContent = act;
+  document.getElementById('pipe-model').textContent = model;
+  document.getElementById('pipe-feedback').textContent = fb;
+}
+
+/* =========================================================
+   ПРОЕКТ 1: МИКРОКЛИМАТ
+   ========================================================= */
+let climate = {};
+function initClimate() {
+  climate = {
+    temp: 20.5, outTemp: 8.0, co2: 520, humidity: 46,
+    people: 3, windowOpen: false, targetT: 22.0, targetCo2: 700,
+    autoMode: true, heater: 0, cooler: 0, vent: 15,
+    energy: 0, fanAngle: 0, historyT: [20.5]
+  };
+  document.getElementById('rng-c-people').value = 3;
+  document.getElementById('lbl-c-people').textContent = '3 чел.';
+  document.getElementById('btn-window').textContent = 'Открыть окно';
+}
+function climateToggleWindow() {
+  climate.windowOpen = !climate.windowOpen;
+  document.getElementById('btn-window').textContent = climate.windowOpen ? 'Закрыть окно' : 'Открыть окно';
+}
+function climateSetPeople(n) {
+  climate.people = n;
+  document.getElementById('rng-c-people').value = n;
+  document.getElementById('lbl-c-people').textContent = n + ' чел.';
+}
+function climateHeatWave() { climate.outTemp = 35; }
+function climateFrost() { climate.outTemp = -15; }
+function climateToggleMode() {
+  climate.autoMode = !climate.autoMode;
+  const btn = document.getElementById('btn-c-mode');
+  btn.textContent = climate.autoMode ? 'Режим контроллера: Авто (ПИД)' : 'Режим контроллера: ВЫКЛ (ручной)';
+  btn.classList.toggle('active-toggle', climate.autoMode);
+}
+
+function stepClimate(dt) {
+  const c = climate;
+  if (c.autoMode) {
+    const errT = c.targetT - c.temp;
+    if (errT > 0.2) { c.heater = clamp(errT * 38, 0, 100); c.cooler = 0; }
+    else if (errT < -0.2) { c.cooler = clamp(-errT * 38, 0, 100); c.heater = 0; }
+    else { c.heater *= 0.9; c.cooler *= 0.9; }
+
+    const errCo2 = c.co2 - c.targetCo2;
+    c.vent = errCo2 > 0 ? clamp(20 + errCo2 * 0.22, 0, 100) : 12;
+  } else {
+    c.heater = 0; c.cooler = 0; c.vent = 0;
+  }
+
+  const heatLeak = (c.outTemp - c.temp) * (c.windowOpen ? 0.16 : 0.03) * dt;
+  const peopleHeat = c.people * 0.02 * dt;
+  const hvacHeat = (c.heater - c.cooler) * 0.012 * dt;
+  c.temp = clamp(c.temp + heatLeak + peopleHeat + hvacHeat, -10, 45);
+
+  const co2Gen = c.people * 14 * dt;
+  const co2Out = (c.co2 - 410) * (0.008 + c.vent * 0.0018 + (c.windowOpen ? 0.15 : 0)) * dt;
+  c.co2 = clamp(c.co2 + co2Gen - co2Out, 400, 2500);
+
+  c.energy += ((c.heater + c.cooler) * 0.00003 + c.vent * 0.000005) * dt;
+  c.fanAngle += (0.04 + c.vent * 0.004) * dt * 10;
+}
+
+function renderClimate() {
+  const c = climate;
+  const canvas = document.getElementById('canvas-climate');
+  const ctx = canvas.getContext('2d');
+  const w = canvas.width, h = canvas.height;
+  ctx.clearRect(0, 0, w, h);
+
+  // Фон улицы (справа за окном)
+  ctx.fillStyle = c.outTemp > 25 ? '#fef08a' : c.outTemp < 0 ? '#bae6fd' : '#e0f2fe';
+  ctx.fillRect(0, 0, w, h);
+
+  // Комната
+  const tNorm = clamp((c.temp - 14) / 18, 0, 1);
+  const r = Math.round(215 + tNorm * 40);
+  const g = Math.round(235 - Math.abs(tNorm - 0.5) * 35);
+  const b = Math.round(255 - tNorm * 55);
+  ctx.fillStyle = `rgb(${r},${g},${b})`;
+  ctx.fillRect(30, 30, w - 60, h - 60);
+  ctx.strokeStyle = '#334155';
+  ctx.lineWidth = 4;
+  ctx.strokeRect(30, 30, w - 60, h - 60);
+
+  // Окно
+  ctx.fillStyle = c.windowOpen ? '#7dd3fc' : '#e2e8f0';
+  ctx.fillRect(490, 65, 110, 95);
+  ctx.strokeStyle = '#0f172a';
+  ctx.lineWidth = 2;
+  ctx.strokeRect(490, 65, 110, 95);
+  ctx.fillStyle = '#0f172a';
+  ctx.font = 'bold 12px sans-serif';
+  ctx.fillText(`Улица: ${c.outTemp}°C`, 498, 55);
+  ctx.fillText(c.windowOpen ? 'ОТКРЫТО' : 'ЗАКРЫТО', 512, 116);
+
+  // Кондиционер / Обогреватель
+  ctx.fillStyle = c.heater > 5 ? '#ef4444' : c.cooler > 5 ? '#3b82f6' : '#94a3b8';
+  ctx.fillRect(55, 50, 150, 36);
+  ctx.fillStyle = '#fff';
+  ctx.font = 'bold 12px sans-serif';
+  const hvacTxt = c.heater > 5 ? `ОБОГРЕВ ${Math.round(c.heater)}%` : c.cooler > 5 ? `ОХЛАЖД. ${Math.round(c.cooler)}%` : 'КЛИМАТ: ОЖИДАНИЕ';
+  ctx.fillText(hvacTxt, 65, 73);
+
+  // Вентиляция (крутящийся вентилятор)
+  const vx = 310, vy = 68;
+  ctx.fillStyle = '#e2e8f0';
+  ctx.beginPath(); ctx.arc(vx, vy, 26, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = '#334155'; ctx.lineWidth = 2; ctx.stroke();
+  ctx.save();
+  ctx.translate(vx, vy);
+  ctx.rotate(c.fanAngle);
+  ctx.fillStyle = c.vent > 25 ? '#10b981' : '#64748b';
+  for (let i = 0; i < 4; i++) {
+    ctx.rotate(Math.PI / 2);
+    ctx.fillRect(-3, -20, 6, 18);
+  }
+  ctx.restore();
+  ctx.fillStyle = '#0f172a';
+  ctx.fillText(`Вентиляция: ${Math.round(c.vent)}%`, vx - 48, vy + 42);
+
+  // Люди в комнате
+  const maxShow = Math.min(c.people, 18);
+  for (let i = 0; i < maxShow; i++) {
+    const px = 75 + (i % 9) * 44;
+    const py = 205 + Math.floor(i / 9) * 52;
+    ctx.fillStyle = '#1e293b';
+    ctx.beginPath(); ctx.arc(px, py - 12, 8, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#3b82f6';
+    ctx.fillRect(px - 8, py - 2, 16, 22);
+  }
+  ctx.fillStyle = '#0f172a';
+  ctx.font = 'bold 13px sans-serif';
+  ctx.fillText(`Людей в комнате: ${c.people} | CO₂: ${Math.round(c.co2)} ppm`, 55, 295);
+
+  // KPI и график
+  document.getElementById('kpi-c-temp').textContent = c.temp.toFixed(1) + ' °C';
+  document.getElementById('kpi-c-co2').textContent = Math.round(c.co2) + ' ppm';
+  document.getElementById('kpi-c-energy').textContent = c.energy.toFixed(2) + ' кВт·ч';
+
+  drawChart('chart-climate', [{ data: c.historyT, color: '#2563eb' }], 10, 35, c.targetT);
+
+  setPipelineText(
+    `Комната (${c.people} чел., окно ${c.windowOpen ? 'откр.' : 'закр.'})`,
+    `T = ${c.temp.toFixed(1)}°C, CO₂ = ${Math.round(c.co2)} ppm`,
+    c.autoMode ? `Цель: ${c.targetT}°C / ${c.targetCo2} ppm` : 'Ручной режим (выкл.)',
+    `Нагрев ${Math.round(c.heater)}% | Охл. ${Math.round(c.cooler)}% | Вент. ${Math.round(c.vent)}%`,
+    `Расход: ${c.energy.toFixed(2)} кВт·ч`,
+    `Изменение температуры и воздухообмена в помещении`
+  );
+}
+
+/* =========================================================
+   ПРОЕКТ 2: УМНАЯ ПАРКОВКА
+   ========================================================= */
+let parking = {};
+function initParking() {
+  const spots = [];
+  for (let i = 0; i < 16; i++) {
+    const row = i < 8 ? 0 : 1;
+    const col = i % 8;
+    spots.push({
+      id: i,
+      x: 115 + col * 62,
+      y: row === 0 ? 45 : 230,
+      w: 50, h: 72,
+      state: 'free' // free, reserved, occupied
+    });
+  }
+  parking = {
+    spots,
+    cars: [],
+    spawnTimer: 0,
+    arrivalRate: 0.45,
+    avgStay: 12,
+    smartMode: true,
+    served: 0,
+    rejected: 0,
+    barrierOpen: false,
+    historyOcc: [0]
+  };
+}
+function parkingRushHour() {
+  parking.arrivalRate = 1.05;
+  document.getElementById('rng-p-rate').value = 1.05;
+  document.getElementById('lbl-p-rate').textContent = '1.05 авто/сек';
+}
+function parkingNight() {
+  parking.arrivalRate = 0.15;
+  document.getElementById('rng-p-rate').value = 0.15;
+  document.getElementById('lbl-p-rate').textContent = '0.15 авто/сек';
+}
+function parkingToggleSmart() {
+  parking.smartMode = !parking.smartMode;
+  const btn = document.getElementById('btn-p-smart');
+  btn.textContent = parking.smartMode ? 'Умная навигация: ВКЛ' : 'Умная навигация: ВЫКЛ';
+  btn.classList.toggle('active-toggle', parking.smartMode);
+}
+
+function stepParking(dt) {
+  const p = parking;
+  p.spawnTimer += dt * p.arrivalRate;
+  if (p.spawnTimer >= 1) {
+    p.spawnTimer = 0;
+    const freeSpot = p.spots.find(s => s.state === 'free');
+    if (freeSpot) {
+      freeSpot.state = 'reserved';
+      const colors = ['#2563eb', '#10b981', '#f59e0b', '#8b5cf6', '#ec4899'];
+      p.cars.push({
+        x: 10, y: 158,
+        spot: freeSpot,
+        phase: 'entering',
+        timer: p.avgStay * (0.7 + Math.random() * 0.6),
+        speed: p.smartMode ? 175 : 85,
+        color: colors[Math.floor(Math.random() * colors.length)]
+      });
+      p.served++;
+    } else {
+      p.rejected++;
+    }
+  }
+
+  p.barrierOpen = false;
+  p.cars.forEach(car => {
+    if (car.phase === 'entering') {
+      if (car.x < 95) p.barrierOpen = true;
+      const targetX = car.spot.x + car.spot.w / 2;
+      const laneY = 158;
+      if (Math.abs(car.x - targetX) > 4) {
+        car.x += Math.sign(targetX - car.x) * car.speed * dt;
+      } else {
+        const targetY = car.spot.y + car.spot.h / 2;
+        if (Math.abs(car.y - targetY) > 4) {
+          car.y += Math.sign(targetY - car.y) * car.speed * dt;
+        } else {
+          car.x = targetX; car.y = targetY;
+          car.phase = 'parked';
+          car.spot.state = 'occupied';
+        }
+      }
+    } else if (car.phase === 'parked') {
+      car.timer -= dt;
+      if (car.timer <= 0) {
+        car.phase = 'leaving';
+        car.spot.state = 'free';
+      }
+    } else if (car.phase === 'leaving') {
+      const laneY = 185;
+      if (Math.abs(car.y - laneY) > 4) {
+        car.y += Math.sign(laneY - car.y) * 140 * dt;
+      } else {
+        car.x += 190 * dt;
+      }
+    }
+  });
+  p.cars = p.cars.filter(c => c.x < 670);
+}
+
+function renderParking() {
+  const p = parking;
+  const canvas = document.getElementById('canvas-parking');
+  const ctx = canvas.getContext('2d');
+  const w = canvas.width, h = canvas.height;
+  ctx.clearRect(0, 0, w, h);
+
+  // Асфальт
+  ctx.fillStyle = '#334155';
+  ctx.fillRect(0, 0, w, h);
+  ctx.strokeStyle = '#cbd5e1';
+  ctx.setLineDash([12, 10]);
+  ctx.beginPath(); ctx.moveTo(70, 170); ctx.lineTo(w, 170); ctx.stroke();
+  ctx.setLineDash([]);
+
+  // Парковочные места + LED датчики
+  p.spots.forEach(s => {
+    ctx.strokeStyle = '#94a3b8';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(s.x, s.y, s.w, s.h);
+    ctx.fillStyle = s.state === 'free' ? '#22c55e' : s.state === 'reserved' ? '#38bdf8' : '#ef4444';
+    ctx.beginPath();
+    ctx.arc(s.x + s.w / 2, s.y < 150 ? s.y + 8 : s.y + s.h - 8, 5, 0, Math.PI * 2);
+    ctx.fill();
+  });
+
+  // Шлагбаум на въезде
+  ctx.fillStyle = '#f59e0b';
+  ctx.fillRect(65, 130, 12, 16);
+  ctx.strokeStyle = p.barrierOpen ? '#22c55e' : '#ef4444';
+  ctx.lineWidth = 5;
+  ctx.beginPath();
+  ctx.moveTo(71, 138);
+  if (p.barrierOpen) ctx.lineTo(71, 95); else ctx.lineTo(71, 185);
+  ctx.stroke();
+
+  // Табло у въезда
+  const freeCount = p.spots.filter(s => s.state === 'free').length;
+  const occPct = Math.round(((16 - freeCount) / 16) * 100);
+  const tariff = occPct >= 85 ? 250 : occPct >= 60 ? 150 : 100;
+
+  ctx.fillStyle = '#0f172a';
+  ctx.fillRect(10, 20, 90, 56);
+  ctx.strokeStyle = '#64748b'; ctx.lineWidth = 1.5; ctx.strokeRect(10, 20, 90, 56);
+  ctx.fillStyle = freeCount > 0 ? '#4ade80' : '#f87171';
+  ctx.font = 'bold 12px monospace';
+  ctx.fillText(`МЕСТ: ${freeCount}/16`, 18, 42);
+  ctx.fillStyle = '#facc15';
+  ctx.fillText(`${tariff} ед./ч`, 18, 62);
+
+  // Машинки
+  p.cars.forEach(car => {
+    ctx.fillStyle = car.color;
+    ctx.fillRect(car.x - 14, car.y - 9, 28, 18);
+    ctx.fillStyle = '#e0f2fe';
+    ctx.fillRect(car.x - 5, car.y - 7, 10, 14);
+  });
+
+  document.getElementById('kpi-p-free').textContent = `${freeCount} / 16`;
+  document.getElementById('kpi-p-tariff').textContent = `${tariff} ед./ч`;
+  document.getElementById('kpi-p-served').textContent = `${p.served} / ${p.rejected}`;
+
+  drawChart('chart-parking', [{ data: p.historyOcc, color: '#10b981' }], 0, 100);
+
+  setPipelineText(
+    `Парковка (16 мест, занято ${16 - freeCount})`,
+    `УЗ-датчики: ${freeCount} своб., загрузка ${occPct}%`,
+    p.smartMode ? `Умное назначение мест, тариф ${tariff}` : `Поиск вручную, тариф ${tariff}`,
+    `Шлагбаум: ${p.barrierOpen ? 'ОТКРЫТ' : 'ЗАКРЫТ'}, LED-маяки`,
+    `Обслужено: ${p.served}, отказов: ${p.rejected}`,
+    `Открытие шлагбаума и направление потока авто к местам`
+  );
+}
+
+/* =========================================================
+   ПРОЕКТ 3: ДОРОЖНОЕ ДВИЖЕНИЕ
+   ========================================================= */
+let traffic = {};
+function initTraffic() {
+  traffic = {
+    adaptive: true,
+    phase: 'NS_GREEN', // NS_GREEN, NS_YELLOW, EW_GREEN, EW_YELLOW
+    phaseTimer: 0,
+    rateNS: 0.50,
+    rateEW: 0.35,
+    spawnNS: 0, spawnEW: 0,
+    cars: [],
+    passed: 0,
+    totalWait: 0,
+    waitCount: 0,
+    histNS: [0], histEW: [0]
+  };
+}
+function trafficToggleMode() {
+  traffic.adaptive = !traffic.adaptive;
+  const btn = document.getElementById('btn-t-mode');
+  btn.textContent = traffic.adaptive ? 'Контроллер: Адаптивный (ИИ)' : 'Контроллер: Фикс. таймер (10с)';
+  btn.classList.toggle('active-toggle', traffic.adaptive);
+}
+function trafficSpawnAmbulance() {
+  traffic.cars.push({
+    axis: 'EW', dir: 1, x: 10, y: 186,
+    speed: 130, waiting: false, waitTime: 0, emergency: true, color: '#ffffff'
+  });
+}
+function trafficSkewNS() {
+  traffic.rateNS = 1.05; traffic.rateEW = 0.2;
+  document.getElementById('rng-t-ns').value = 1.05;
+  document.getElementById('lbl-t-ns').textContent = '1.05 авт/с';
+  document.getElementById('rng-t-ew').value = 0.2;
+  document.getElementById('lbl-t-ew').textContent = '0.20 авт/с';
+}
+function trafficBalance() {
+  traffic.rateNS = 0.50; traffic.rateEW = 0.50;
+  document.getElementById('rng-t-ns').value = 0.50;
+  document.getElementById('lbl-t-ns').textContent = '0.50 авт/с';
+  document.getElementById('rng-t-ew').value = 0.50;
+  document.getElementById('lbl-t-ew').textContent = '0.50 авт/с';
+}
+
+function stepTraffic(dt) {
+  const t = traffic;
+  t.spawnNS += dt * t.rateNS;
+  if (t.spawnNS >= 1) {
+    t.spawnNS = 0;
+    const dir = Math.random() < 0.5 ? 1 : -1;
+    const y = dir === 1 ? -15 : 355;
+    const x = dir === 1 ? 296 : 344;
+    if (!t.cars.some(c => c.axis === 'NS' && c.dir === dir && Math.abs(c.y - y) < 42)) {
+      t.cars.push({ axis: 'NS', dir, x, y, speed: 105, waiting: false, waitTime: 0, emergency: false, color: '#3b82f6' });
+    }
+  }
+  t.spawnEW += dt * t.rateEW;
+  if (t.spawnEW >= 1) {
+    t.spawnEW = 0;
+    const dir = Math.random() < 0.5 ? 1 : -1;
+    const x = dir === 1 ? -15 : 655;
+    const y = dir === 1 ? 186 : 154;
+    if (!t.cars.some(c => c.axis === 'EW' && c.dir === dir && Math.abs(c.x - x) < 42)) {
+      t.cars.push({ axis: 'EW', dir, x, y, speed: 105, waiting: false, waitTime: 0, emergency: false, color: '#f97316' });
+    }
+  }
+
+  // Датчики очередей
+  const qNS = t.cars.filter(c => c.axis === 'NS' && c.waiting).length;
+  const qEW = t.cars.filter(c => c.axis === 'EW' && c.waiting).length;
+  const emerNS = t.cars.some(c => c.axis === 'NS' && c.emergency && c.y > 0 && c.y < 340);
+  const emerEW = t.cars.some(c => c.axis === 'EW' && c.emergency && c.x > 0 && c.x < 640);
+
+  // Контроллер светофора
+  t.phaseTimer += dt;
+  if (t.phase === 'NS_GREEN') {
+    const switchCond = t.adaptive
+      ? (emerEW && t.phaseTimer > 1.5) || (t.phaseTimer > 4 && qNS === 0 && qEW > 0) || (t.phaseTimer > 5 && qEW > qNS * 1.7) || t.phaseTimer > 16
+      : t.phaseTimer >= 10;
+    if (switchCond) { t.phase = 'NS_YELLOW'; t.phaseTimer = 0; }
+  } else if (t.phase === 'NS_YELLOW') {
+    if (t.phaseTimer >= 2.0) { t.phase = 'EW_GREEN'; t.phaseTimer = 0; }
+  } else if (t.phase === 'EW_GREEN') {
+    const switchCond = t.adaptive
+      ? (emerNS && t.phaseTimer > 1.5) || (t.phaseTimer > 4 && qEW === 0 && qNS > 0) || (t.phaseTimer > 5 && qNS > qEW * 1.7) || t.phaseTimer > 16
+      : t.phaseTimer >= 10;
+    if (switchCond) { t.phase = 'EW_YELLOW'; t.phaseTimer = 0; }
+  } else if (t.phase === 'EW_YELLOW') {
+    if (t.phaseTimer >= 2.0) { t.phase = 'NS_GREEN'; t.phaseTimer = 0; }
+  }
+
+  // Движение машин
+  t.cars.forEach(car => {
+    let mustStop = false;
+    const isGreen = (car.axis === 'NS' && t.phase === 'NS_GREEN') || (car.axis === 'EW' && t.phase === 'EW_GREEN');
+
+    if (car.axis === 'NS') {
+      const stopLine = car.dir === 1 ? 120 : 220;
+      const distToStop = (stopLine - car.y) * car.dir;
+      if (!isGreen && distToStop > 0 && distToStop < 18) mustStop = true;
+      const ahead = t.cars.some(o => o !== car && o.axis === 'NS' && o.dir === car.dir && (o.y - car.y) * car.dir > 0 && (o.y - car.y) * car.dir < 34);
+      if (ahead) mustStop = true;
+
+      if (!mustStop) { car.y += car.dir * car.speed * dt; car.waiting = false; }
+      else { car.waiting = true; car.waitTime += dt; }
+    } else {
+      const stopLine = car.dir === 1 ? 260 : 380;
+      const distToStop = (stopLine - car.x) * car.dir;
+      if (!isGreen && distToStop > 0 && distToStop < 18) mustStop = true;
+      const ahead = t.cars.some(o => o !== car && o.axis === 'EW' && o.dir === car.dir && (o.x - car.x) * car.dir > 0 && (o.x - car.x) * car.dir < 34);
+      if (ahead) mustStop = true;
+
+      if (!mustStop) { car.x += car.dir * car.speed * dt; car.waiting = false; }
+      else { car.waiting = true; car.waitTime += dt; }
+    }
+  });
+
+  t.cars = t.cars.filter(c => {
+    const out = c.x < -30 || c.x > 670 || c.y < -30 || c.y > 370;
+    if (out) {
+      t.passed++;
+      t.totalWait += c.waitTime;
+      t.waitCount++;
+    }
+    return !out;
+  });
+}
+
+function renderTraffic() {
+  const t = traffic;
+  const canvas = document.getElementById('canvas-traffic');
+  const ctx = canvas.getContext('2d');
+  const w = canvas.width, h = canvas.height;
+  ctx.clearRect(0, 0, w, h);
+
+  // Трава и дороги
+  ctx.fillStyle = '#dcfce7';
+  ctx.fillRect(0, 0, w, h);
+  ctx.fillStyle = '#475569';
+  ctx.fillRect(275, 0, 90, h);
+  ctx.fillRect(0, 130, w, 80);
+
+  // Разметка
+  ctx.strokeStyle = '#f8fafc';
+  ctx.setLineDash([10, 10]);
+  ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(320, 0); ctx.lineTo(320, h); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(0, 170); ctx.lineTo(w, 170); ctx.stroke();
+  ctx.setLineDash([]);
+
+  // Светофоры
+  const nsCol = t.phase === 'NS_GREEN' ? '#22c55e' : t.phase === 'NS_YELLOW' ? '#facc15' : '#ef4444';
+  const ewCol = t.phase === 'EW_GREEN' ? '#22c55e' : t.phase === 'EW_YELLOW' ? '#facc15' : '#ef4444';
+
+  ctx.fillStyle = '#0f172a'; ctx.fillRect(245, 95, 22, 22);
+  ctx.fillStyle = nsCol; ctx.beginPath(); ctx.arc(256, 106, 8, 0, Math.PI * 2); ctx.fill();
+
+  ctx.fillStyle = '#0f172a'; ctx.fillRect(373, 223, 22, 22);
+  ctx.fillStyle = ewCol; ctx.beginPath(); ctx.arc(384, 234, 8, 0, Math.PI * 2); ctx.fill();
+
+  // Машины
+  t.cars.forEach(c => {
+    ctx.fillStyle = c.color;
+    if (c.axis === 'NS') {
+      ctx.fillRect(c.x - 9, c.y - 13, 18, 26);
+    } else {
+      ctx.fillRect(c.x - 13, c.y - 9, 26, 18);
+      if (c.emergency) {
+        ctx.fillStyle = Math.floor(Date.now() / 150) % 2 === 0 ? '#ef4444' : '#3b82f6';
+        ctx.fillRect(c.x - 4, c.y - 4, 8, 8);
+      }
+    }
+  });
+
+  const qNS = t.cars.filter(c => c.axis === 'NS' && c.waiting).length;
+  const qEW = t.cars.filter(c => c.axis === 'EW' && c.waiting).length;
+  const avgWait = t.waitCount > 0 ? (t.totalWait / t.waitCount).toFixed(1) : '0.0';
+
+  document.getElementById('kpi-t-queue').textContent = `${qNS} / ${qEW}`;
+  document.getElementById('kpi-t-wait').textContent = `${avgWait} с`;
+  document.getElementById('kpi-t-passed').textContent = t.passed;
+
+  drawChart('chart-traffic', [
+    { data: t.histNS, color: '#2563eb' },
+    { data: t.histEW, color: '#f97316' }
+  ], 0, 12);
+
+  setPipelineText(
+    `Перекрёсток (активно ${t.cars.length} авто)`,
+    `Камеры: очередь С↔Ю=${qNS}, В↔З=${qEW}`,
+    t.adaptive ? 'Адаптивный ИИ-алгоритм фаз' : 'Фикс. цикл (10с / 10с)',
+    `Светофор С↔Ю: ${t.phase.startsWith('NS') ? 'ЗЕЛ/ЖЁЛТ' : 'КРАСНЫЙ'} | В↔З: ${t.phase.startsWith('EW') ? 'ЗЕЛ/ЖЁЛТ' : 'КРАСНЫЙ'}`,
+    `Ср. ожидание: ${avgWait}с, проехало: ${t.passed}`,
+    `Регулирование транспортного потока светофорами`
+  );
+}
+
+/* =========================================================
+   ГЛАВНЫЙ ЦИКЛ СИМУЛЯЦИИ
+   ========================================================= */
+initClimate();
+initParking();
+initTraffic();
+
+let lastTime = performance.now();
+function loop(now) {
+  const rawDt = Math.min((now - lastTime) / 1000, 0.05);
+  lastTime = now;
+
+  if (!isPaused) {
+    const dt = rawDt * speedMult;
+    if (activeProject === 0) stepClimate(dt);
+    if (activeProject === 1) stepParking(dt);
+    if (activeProject === 2) stepTraffic(dt);
+
+    chartTick += dt;
+    if (chartTick >= 0.6) {
+      chartTick = 0;
+      if (activeProject === 0) {
+        climate.historyT.push(climate.temp);
+        if (climate.historyT.length > 50) climate.historyT.shift();
+      } else if (activeProject === 1) {
+        const occ = Math.round(((16 - parking.spots.filter(s => s.state === 'free').length) / 16) * 100);
+        parking.historyOcc.push(occ);
+        if (parking.historyOcc.length > 50) parking.historyOcc.shift();
+      } else if (activeProject === 2) {
+        traffic.histNS.push(traffic.cars.filter(c => c.axis === 'NS' && c.waiting).length);
+        traffic.histEW.push(traffic.cars.filter(c => c.axis === 'EW' && c.waiting).length);
+        if (traffic.histNS.length > 50) traffic.histNS.shift();
+        if (traffic.histEW.length > 50) traffic.histEW.shift();
+      }
+    }
+  }
+
+  if (activeProject === 0) renderClimate();
+  if (activeProject === 1) renderParking();
+  if (activeProject === 2) renderTraffic();
+
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
